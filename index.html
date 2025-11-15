@@ -1,0 +1,38 @@
+function showQuestion(){
+    if(current>=questions.length){
+        document.getElementById('word').innerText='게임 종료! 점수: '+score;
+        document.getElementById('options').innerHTML='';
+        return;
+    }
+    document.getElementById('word').innerText = questions[current].word;
+    const optionsDiv = document.getElementById('options');
+    optionsDiv.innerHTML='';
+
+    // 보기 섞기
+    const opts = [...questions[current].options];
+    for(let i=opts.length-1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+
+    opts.forEach(opt=>{
+        const btn=document.createElement('div');
+        btn.className='option';
+        btn.innerText=opt;
+        btn.onclick=()=>checkAnswer(opt);
+        optionsDiv.appendChild(btn);
+    });
+
+    timer=20;
+    document.getElementById('timer').innerText='⏱ 남은 시간: '+timer+'초';
+    clearInterval(interval);
+    interval=setInterval(()=>{
+        timer--;
+        document.getElementById('timer').innerText='⏱ 남은 시간: '+timer+'초';
+        if(timer<=0){
+            clearInterval(interval);
+            current++;
+            showQuestion();
+        }
+    },1000);
+}
